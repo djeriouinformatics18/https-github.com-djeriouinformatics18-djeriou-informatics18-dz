@@ -1,0 +1,19 @@
+{
+  "name": "Djeriou Informatics 18 DZ",
+  "short_name": "DI 18 DZ",
+  "description": "متجر جزائري للحواسيب والعتاد الإعلامي والإكسسوارات والطابعات",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#071832",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
