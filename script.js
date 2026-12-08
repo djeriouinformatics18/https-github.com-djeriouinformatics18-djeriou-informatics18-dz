@@ -1,49 +1,9 @@
-let cartCount = 0;
-const cartDrawer = document.getElementById('cartDrawer');
-const overlay = document.getElementById('overlay');
-const cartCountElement = document.getElementById('cartCount');
-const cartText = document.getElementById('cartText');
-
-function openCart() {
-  cartDrawer.classList.add('open');
-  cartDrawer.setAttribute('aria-hidden', 'false');
-  overlay.classList.add('show');
-}
-
-function closeCart() {
-  cartDrawer.classList.remove('open');
-  cartDrawer.setAttribute('aria-hidden', 'true');
-  overlay.classList.remove('show');
-}
-
-document.querySelectorAll('.add-btn').forEach(button => {
-  button.addEventListener('click', () => {
-    cartCount += 1;
-    cartCountElement.textContent = cartCount;
-    const arabic = document.documentElement.lang === 'ar';
-    cartText.textContent = arabic ? `يوجد ${cartCount} منتج في السلة` : `${cartCount} item(s) in cart`;
-  });
-});
-
-document.getElementById('cartBtn').addEventListener('click', openCart);
-document.getElementById('closeCart').addEventListener('click', closeCart);
-overlay.addEventListener('click', closeCart);
-
-document.getElementById('checkoutBtn').addEventListener('click', () => {
-  const arabic = document.documentElement.lang === 'ar';
-  const message = arabic
-    ? `السلام عليكم، أريد تأكيد طلب يحتوي على ${cartCount} منتج من متجر Djeriou Informatics 18 DZ.`
-    : `Hello, I would like to confirm an order containing ${cartCount} item(s) from Djeriou Informatics 18 DZ.`;
-  window.open(`https://wa.me/213778484866?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
-});
-
-document.getElementById('langBtn').addEventListener('click', event => {
-  const isArabic = document.documentElement.lang === 'ar';
-  const lang = isArabic ? 'en' : 'ar';
-  document.documentElement.lang = lang;
-  document.documentElement.dir = isArabic ? 'ltr' : 'rtl';
-  event.target.textContent = isArabic ? 'AR' : 'EN';
-  document.querySelectorAll('[data-ar][data-en]').forEach(element => {
-    element.textContent = element.dataset[lang];
-  });
-});
+let cart=[];const drawer=document.getElementById('cartDrawer'),overlay=document.getElementById('overlay'),modal=document.getElementById('checkoutModal');
+function openDrawer(){drawer.classList.add('open');overlay.classList.add('show')}function closeDrawer(){drawer.classList.remove('open');overlay.classList.remove('show')}
+function renderCart(){document.getElementById('cartCount').textContent=cart.length;const ar=document.documentElement.lang==='ar';document.getElementById('cartItems').innerHTML=cart.length?cart.map((item,i)=>`<div class="cart-item"><span>${item}</span><button data-remove="${i}" aria-label="remove">×</button></div>`).join(''):`<p>${ar?'السلة فارغة':'Your cart is empty'}</p>`;document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(Number(b.dataset.remove),1);renderCart()})}
+document.querySelectorAll('.add-btn').forEach(b=>b.onclick=()=>{const card=b.closest('.product-card');cart.push(card.dataset.product);renderCart();openDrawer()});
+document.getElementById('cartBtn').onclick=openDrawer;document.getElementById('closeCart').onclick=closeDrawer;overlay.onclick=closeDrawer;
+document.getElementById('checkoutBtn').onclick=()=>{if(!cart.length){openDrawer();return}closeDrawer();modal.showModal()};
+document.getElementById('checkoutForm').addEventListener('submit',e=>{e.preventEventDefault()});
+const form=document.getElementById('checkoutForm');form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const d=new FormData(form),ar=document.documentElement.lang==='ar';const lines=[ar?'طلب جديد من متجر Djeriou Informatics 18 DZ':'New order for Djeriou Informatics 18 DZ',`${ar?'الاسم':'Name'}: ${d.get('name')}`,`${ar?'الهاتف':'Phone'}: ${d.get('phone')}`,`${ar?'الولاية':'Wilaya'}: ${d.get('wilaya')}`,`${ar?'البلدية':'Commune'}: ${d.get('commune')}`,`${ar?'العنوان':'Address'}: ${d.get('address')}`,`${ar?'التوصيل':'Delivery'}: ${d.get('carrier')}`,`${ar?'الدفع':'Payment'}: ${d.get('payment')}`,`${ar?'المنتجات':'Products'}: ${cart.join(', ')}`];window.open(`https://wa.me/213778484866?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener');});
+document.getElementById('langBtn').onclick=e=>{const ar=document.documentElement.lang==='ar',lang=ar?'en':'ar';document.documentElement.lang=lang;document.documentElement.dir=ar?'ltr':'rtl';e.target.textContent=ar?'AR':'EN';document.querySelectorAll('[data-ar][data-en]').forEach(el=>el.textContent=el.dataset[lang])};
